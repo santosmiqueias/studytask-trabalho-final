@@ -10,7 +10,6 @@ Trabalho final (AV2) da disciplina **Front-end Frameworks**, do curso de **Anál
 O **StudyTask** ajuda estudantes a cadastrar, acompanhar, concluir e excluir tarefas acadêmicas. O painel mostra em linguagem simples o que está atrasado, o que vence em breve, quanto do trabalho já foi feito e quais feriados nacionais estão chegando. Os feriados vêm da **BrasilAPI**.
 
 🔗 **Deploy:** https://santosmiqueias.github.io/studytask-trabalho-final/
-🎥 **Vídeo da apresentação:** _adicionar o link do YouTube_
 
 ![Página inicial](docs/screenshots/desktop-inicio.png)
 
