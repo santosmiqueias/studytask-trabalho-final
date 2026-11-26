@@ -158,3 +158,7 @@ docs/screenshots/  # prints das telas
 ## 🛠️ Tecnologias
 
 React.js 18 · TypeScript 5 · Vite 6 · React Router DOM 7 · CSS moderno (variáveis, grid, tema escuro) · LocalStorage · BrasilAPI · GitHub Actions + GitHub Pages
+
+## Licença
+
+Código sob a licença [MIT](LICENSE).
