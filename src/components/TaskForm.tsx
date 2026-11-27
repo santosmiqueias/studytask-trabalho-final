@@ -1,24 +1,47 @@
-import { useRef, useState, type FormEvent } from "react";
+import { forwardRef, useImperativeHandle, useRef, useState, type FormEvent } from "react";
 import type { NewTask, TaskPriority } from "../types";
 import { todayISO } from "../utils/date";
+import { subjectColor } from "../utils/subjects";
 import Icon from "./Icon";
 
 interface TaskFormProps {
-  onAdd: (task: NewTask) => void;
+  onSubmit: (task: NewTask) => void;
+  initial?: NewTask;
+  subjects?: string[];
+  variant?: "card" | "plain";
+  submitLabel?: string;
+  onCancel?: () => void;
+}
+
+export interface TaskFormHandle {
+  focus: () => void;
 }
 
 type Errors = Partial<Record<"title" | "subject" | "dueDate", string>>;
 
 const priorities: TaskPriority[] = ["Baixa", "Média", "Alta"];
 const TITLE_MAX = 60;
+const NOTES_MAX = 200;
+const quickDates = [
+  { label: "Hoje", offset: 0 },
+  { label: "Amanhã", offset: 1 },
+  { label: "Em 1 semana", offset: 7 }
+];
 
-export default function TaskForm({ onAdd }: TaskFormProps) {
-  const [title, setTitle] = useState("");
-  const [subject, setSubject] = useState("");
-  const [dueDate, setDueDate] = useState("");
-  const [priority, setPriority] = useState<TaskPriority>("Média");
+const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskForm(
+  { onSubmit, initial, subjects = [], variant = "card", submitLabel = "Adicionar tarefa", onCancel },
+  ref
+) {
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [subject, setSubject] = useState(initial?.subject ?? "");
+  const [dueDate, setDueDate] = useState(initial?.dueDate ?? "");
+  const [priority, setPriority] = useState<TaskPriority>(initial?.priority ?? "Média");
+  const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [showNotes, setShowNotes] = useState(!!initial?.notes);
   const [errors, setErrors] = useState<Errors>({});
   const titleRef = useRef<HTMLInputElement>(null);
+
+  useImperativeHandle(ref, () => ({ focus: () => titleRef.current?.focus() }));
 
   function validate(): Errors {
     const next: Errors = {};
@@ -36,23 +59,26 @@ export default function TaskForm({ onAdd }: TaskFormProps) {
       titleRef.current?.focus();
       return;
     }
-    onAdd({ title: title.trim(), subject: subject.trim(), dueDate, priority });
-    setTitle("");
-    setSubject("");
-    setDueDate("");
-    setPriority("Média");
-    titleRef.current?.focus();
+    onSubmit({ title: title.trim(), subject: subject.trim(), dueDate, priority, notes: notes.trim() || undefined });
+    if (!initial) {
+      setTitle(""); setSubject(""); setDueDate(""); setPriority("Média"); setNotes(""); setShowNotes(false);
+      titleRef.current?.focus();
+    }
   }
 
+  const listId = initial ? "subjects-edit" : "subjects-new";
+
   return (
-    <form className="card task-form" onSubmit={handleSubmit} noValidate>
-      <div className="form-head">
-        <span className="form-icon"><Icon name="plus" size={18} /></span>
-        <div>
-          <h2>Nova tarefa</h2>
-          <p>Leva menos de 10 segundos.</p>
+    <form className={`task-form ${variant === "card" ? "card" : "plain"}`} onSubmit={handleSubmit} noValidate>
+      {variant === "card" && (
+        <div className="form-head">
+          <span className="form-icon"><Icon name="plus" size={18} /></span>
+          <div>
+            <h2>Nova tarefa</h2>
+            <p>Atalho: tecle <kbd>N</kbd> para começar</p>
+          </div>
         </div>
-      </div>
+      )}
 
       <label className="field">
         <span className="field-label">Nome da atividade <em>{title.length}/{TITLE_MAX}</em></span>
@@ -64,18 +90,31 @@ export default function TaskForm({ onAdd }: TaskFormProps) {
 
       <label className="field">
         <span className="field-label">Disciplina</span>
-        <input value={subject} aria-invalid={!!errors.subject}
-          onChange={(event) => { setSubject(event.target.value); setErrors((e) => ({ ...e, subject: undefined })); }}
-          placeholder="Ex.: Front-end Frameworks" />
+        <span className="input-dot">
+          <i style={{ background: subject.trim() ? subjectColor(subject) : "var(--border-strong)" }} />
+          <input value={subject} list={listId} aria-invalid={!!errors.subject}
+            onChange={(event) => { setSubject(event.target.value); setErrors((e) => ({ ...e, subject: undefined })); }}
+            placeholder="Ex.: Front-end Frameworks" />
+        </span>
+        <datalist id={listId}>{subjects.map((item) => <option key={item} value={item} />)}</datalist>
         {errors.subject && <small className="field-error">{errors.subject}</small>}
       </label>
 
-      <label className="field">
-        <span className="field-label">Data de entrega</span>
-        <input type="date" value={dueDate} min={todayISO(-365)} aria-invalid={!!errors.dueDate}
+      <div className="field">
+        <label className="field-label" htmlFor={`${listId}-date`}>Data de entrega</label>
+        <input id={`${listId}-date`} type="date" value={dueDate} aria-invalid={!!errors.dueDate}
           onChange={(event) => { setDueDate(event.target.value); setErrors((e) => ({ ...e, dueDate: undefined })); }} />
+        <div className="quick-dates">
+          {quickDates.map((item) => {
+            const value = todayISO(item.offset);
+            return (
+              <button key={item.label} type="button" className={`chip chip-sm ${dueDate === value ? "active" : ""}`}
+                onClick={() => { setDueDate(value); setErrors((e) => ({ ...e, dueDate: undefined })); }}>{item.label}</button>
+            );
+          })}
+        </div>
         {errors.dueDate && <small className="field-error">{errors.dueDate}</small>}
-      </label>
+      </div>
 
       <div className="field">
         <span className="field-label">Prioridade</span>
@@ -88,7 +127,24 @@ export default function TaskForm({ onAdd }: TaskFormProps) {
         </div>
       </div>
 
-      <button className="button button-primary button-block" type="submit"><Icon name="plus" size={16} />Adicionar tarefa</button>
+      {showNotes ? (
+        <label className="field">
+          <span className="field-label">Anotações <em>{notes.length}/{NOTES_MAX}</em></span>
+          <textarea value={notes} maxLength={NOTES_MAX} rows={3} onChange={(event) => setNotes(event.target.value)}
+            placeholder="Ex.: capítulos para revisar, link do material..." />
+        </label>
+      ) : (
+        <button type="button" className="link-button" onClick={() => setShowNotes(true)}><Icon name="note" size={14} />Adicionar anotação</button>
+      )}
+
+      <div className="form-actions">
+        {onCancel && <button className="button button-ghost" type="button" onClick={onCancel}>Cancelar</button>}
+        <button className={`button button-primary ${onCancel ? "" : "button-block"}`} type="submit">
+          <Icon name={initial ? "check" : "plus"} size={16} />{submitLabel}
+        </button>
+      </div>
     </form>
   );
-}
+});
+
+export default TaskForm;

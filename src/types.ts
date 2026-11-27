@@ -8,9 +8,12 @@ export interface Task {
   dueDate: string;
   status: TaskStatus;
   priority?: TaskPriority;
+  notes?: string;
+  createdAt?: string;
+  completedAt?: string;
 }
 
-export type NewTask = Omit<Task, "id" | "status">;
+export type NewTask = Pick<Task, "title" | "subject" | "dueDate" | "priority" | "notes">;
 
 export type DueTone = "overdue" | "today" | "soon" | "later" | "done";
 
@@ -25,4 +28,9 @@ export interface Holiday {
   date: string;
   name: string;
   type: string;
+}
+
+export interface User {
+  name: string;
+  email: string;
 }

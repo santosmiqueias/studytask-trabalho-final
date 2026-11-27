@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import Icon, { type IconName } from "../components/Icon";
 import SectionTitle from "../components/SectionTitle";
+import { useUser } from "../context/UserContext";
 
 const MESSAGE_MAX = 500;
 const subjects = ["Sugestão", "Dúvida", "Problema", "Elogio"];
@@ -12,8 +13,9 @@ const info: { icon: IconName; title: string; text: string }[] = [
 ];
 
 export default function Contact() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const { user } = useUser();
+  const [name, setName] = useState(user?.name ?? "");
+  const [email, setEmail] = useState(user?.email ?? "");
   const [topic, setTopic] = useState(subjects[0]);
   const [message, setMessage] = useState("");
   const [sentTo, setSentTo] = useState("");
@@ -21,8 +23,8 @@ export default function Contact() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSentTo(name.split(" ")[0]);
-    setName("");
-    setEmail("");
+    setName(user?.name ?? "");
+    setEmail(user?.email ?? "");
     setMessage("");
     setTopic(subjects[0]);
   }

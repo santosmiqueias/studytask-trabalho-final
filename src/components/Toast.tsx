@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import Icon from "./Icon";
 
 export interface ToastData {
@@ -22,7 +23,7 @@ export default function Toast({ toast, onClose }: ToastProps) {
     return () => window.clearTimeout(timer);
   }, [toast, onClose]);
 
-  return (
+  return createPortal(
     <div className="toast-region" role="status" aria-live="polite">
       {toast && (
         <div key={toast.id} className={`toast toast-${toast.tone}`}>
@@ -34,6 +35,7 @@ export default function Toast({ toast, onClose }: ToastProps) {
           <button type="button" className="toast-close" onClick={onClose} aria-label="Fechar aviso"><Icon name="close" size={14} /></button>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }

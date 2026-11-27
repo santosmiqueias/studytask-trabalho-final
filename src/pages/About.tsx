@@ -9,15 +9,16 @@ const pillars: { icon: IconName; title: string; text: string }[] = [
 ];
 
 const flow = [
-  { title: "Cadastre", text: "Informe o nome da atividade, a disciplina, a data de entrega e a prioridade." },
-  { title: "Acompanhe", text: "O painel calcula quanto falta para cada prazo e destaca as tarefas atrasadas." },
-  { title: "Filtre e busque", text: "Veja só pendentes ou concluídas, pesquise por nome e ordene por prazo ou prioridade." },
-  { title: "Conclua", text: "Marque como concluída, reabra se precisar e acompanhe o anel de progresso." },
+  { title: "Cadastre", text: "Informe nome, disciplina, prazo (com atalhos como “Amanhã”), prioridade e anotações." },
+  { title: "Acompanhe", text: "O painel calcula quanto falta para cada prazo, destaca as atrasadas e mostra o progresso." },
+  { title: "Planeje a semana", text: "Alterne para a agenda e veja o que vence nos próximos 7 dias, separado por dia." },
+  { title: "Foque", text: "Escolha uma tarefa e use o cronômetro Pomodoro: 25 minutos de foco e 5 de pausa." },
+  { title: "Conclua e analise", text: "Marque como feita, edite se precisar e acompanhe o progresso por disciplina." },
   { title: "Fique de olho nos feriados", text: "O painel consulta a BrasilAPI e avisa quando uma entrega cai em um feriado nacional." }
 ];
 
 const stack: { icon: IconName; name: string; role: string }[] = [
-  { icon: "code", name: "React.js", role: "Interface em componentes funcionais" },
+  { icon: "code", name: "React.js", role: "16 componentes funcionais e Context API" },
   { icon: "layers", name: "TypeScript", role: "Tipos para tarefas e propriedades" },
   { icon: "arrow", name: "React Router", role: "Navegação entre as 5 páginas" },
   { icon: "sparkles", name: "CSS moderno", role: "Design responsivo e tema escuro" },
@@ -25,17 +26,18 @@ const stack: { icon: IconName; name: string; role: string }[] = [
   { icon: "target", name: "Vite", role: "Build rápido e servidor de desenvolvimento" },
   { icon: "calendar", name: "BrasilAPI", role: "API REST real com os feriados nacionais" },
   { icon: "github", name: "GitHub Pages", role: "Deploy automático com GitHub Actions" },
-  { icon: "user", name: "Acessibilidade", role: "Navegação por teclado e leitores de tela" }
+  { icon: "keyboard", name: "Acessibilidade", role: "Atalhos, foco visível e leitores de tela" }
 ];
 
 const hooks = [
-  { name: "useState", text: "Tarefas, filtros, busca, formulários e tema." },
-  { name: "useEffect", text: "Salva tarefas e tema no LocalStorage; fecha avisos automaticamente." },
-  { name: "useMemo", text: "Calcula indicadores, progresso e a lista filtrada sem retrabalho." },
-  { name: "useRef", text: "Devolve o foco ao campo de título após cadastrar ou ao encontrar um erro." },
-  { name: "useCallback", text: "Mantém estáveis as funções de fechar aviso e tentar a API novamente." },
-  { name: "useTasks", text: "Hook personalizado que concentra toda a lógica das tarefas." },
-  { name: "useHolidays", text: "Hook personalizado que consome a BrasilAPI, com carregamento e erro." }
+  { name: "useState", text: "Tarefas, filtros, busca, formulários, cronômetro, tema e avisos." },
+  { name: "useEffect", text: "Salva no LocalStorage, busca a API, roda o cronômetro e reage a cliques fora dos menus." },
+  { name: "useMemo", text: "Calcula indicadores, lista filtrada, agenda e estatísticas sem retrabalho." },
+  { name: "useRef", text: "Foca campos, abre o seletor de arquivo e guarda o título original da aba." },
+  { name: "useContext", text: "Compartilha o estudante conectado entre Cabeçalho, Painel, Login e Contato." },
+  { name: "useCallback", text: "Mantém estáveis as funções passadas ao Toast, ao Modal e ao cronômetro." },
+  { name: "useImperativeHandle", text: "Expõe o método focus() do formulário para o atalho de teclado N." },
+  { name: "Hooks personalizados", text: "useTasks, useHolidays, useKeyboardShortcut e useReveal (animação ao rolar)." }
 ];
 
 export default function About() {
@@ -45,7 +47,7 @@ export default function About() {
 
       <div className="pillar-grid">
         {pillars.map((pillar) => (
-          <article className="card pillar" key={pillar.title}>
+          <article className="card pillar reveal" key={pillar.title}>
             <span className="feature-icon"><Icon name={pillar.icon} size={20} /></span>
             <h2>{pillar.title}</h2>
             <p>{pillar.text}</p>
@@ -79,7 +81,7 @@ export default function About() {
         <SectionTitle as="h2" eyebrow="TECNOLOGIAS" title="Construído com ferramentas modernas" description="Uma base sólida, tipada e fácil de manter." />
         <div className="stack-grid">
           {stack.map((item) => (
-            <div className="card stack-item" key={item.name}>
+            <div className="card stack-item reveal" key={item.name}>
               <span className="stack-icon"><Icon name={item.icon} size={18} /></span>
               <div><strong>{item.name}</strong><small>{item.role}</small></div>
             </div>

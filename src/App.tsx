@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Header from "./components/Header";
+import { useReveal } from "./hooks/useReveal";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -20,6 +21,8 @@ const titles: Record<string, string> = {
 export default function App() {
   const { pathname } = useLocation();
 
+  useReveal(pathname);
+
   useEffect(() => {
     document.title = titles[pathname] ?? "Página não encontrada | StudyTask";
     window.scrollTo(0, 0);
@@ -29,7 +32,7 @@ export default function App() {
     <div className="app-shell">
       <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
       <Header />
-      <div id="conteudo" className="app-content">
+      <div id="conteudo" className="app-content" key={pathname}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/sobre" element={<About />} />
